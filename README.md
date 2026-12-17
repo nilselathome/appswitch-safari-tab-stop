@@ -36,4 +36,9 @@ If the build is ad-hoc signed (no developer certificate found), macOS forgets th
 Accessibility grant after each rebuild: remove TabStop from the list and add it again.
 Set `SIGN_IDENTITY` to pick a specific signing identity.
 
+On first launch TabStop adds itself to System Settings → General → Login Items,
+so it starts automatically. Remove it there to stop that; it won't re-add itself.
+Login Items points at `build/TabStop.app`, so keep the app where it is
+(rebuilding in place is fine).
+
 To quit: `pkill TabStop` (or Activity Monitor).

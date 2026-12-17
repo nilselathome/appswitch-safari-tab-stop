@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import ServiceManagement
 
 let safariBundleID = "com.apple.Safari"
 
@@ -20,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let recentApps = RecentApps()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        registerLoginItemOnce()
         recentApps.start()
         if !installEventTap() {
             // Ask for Accessibility once, then keep retrying until granted.
@@ -28,6 +30,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             permissionTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] t in
                 if self?.installEventTap() == true { t.invalidate() }
             }
+        }
+    }
+
+    // MARK: Login item
+
+    /// Adds TabStop to Login Items on first launch only, so that removing it in
+    /// System Settings → General → Login Items sticks.
+    private func registerLoginItemOnce() {
+        let key = "didRegisterLoginItem"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        do {
+            try SMAppService.mainApp.register()
+            UserDefaults.standard.set(true, forKey: key)
+            NSLog("TabStop: registered as login item")
+        } catch {
+            NSLog("TabStop: login item registration failed: \(error)")
         }
     }
 
